@@ -7,16 +7,16 @@
 
 import Foundation
 
-
 enum UserNamespace {
     static let name = "user"
 }
 
-/// 对外全局事件：登出，别的模块可以订阅这个 Action
-struct UserLogoutAction: Action {
-    let type = "logout"
-    let namespace = UserNamespace.name
-    let payload: [String: Any]? = nil
+/// 用户模块的类型化 Action，payload 用关联值承载，不再用 String/Any
+enum UserAction: Action {
+    case loginSuccess(account: String)
+    case logout
+
+    var namespace: String { UserNamespace.name }
 }
 
 /// 模块对外入口协议

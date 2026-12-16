@@ -6,26 +6,36 @@
 //
 
 import Foundation
-final class UserStore: Store {
-    var stateDidChange: ((Action) -> Void)?
+
+struct UserState: Equatable {
+    var isLogin = false
     var userName: String?
-    var isLogin: Bool = false
-    
-    init() {}
-    
+}
+
+final class UserStore: BaseStore<UserState>, Store {
+    static let shared = UserStore()
+
+    private var token: Subscription?
+
+    private init() {
+        super.init(initialState: UserState())
+        // Store 自订阅本模块 Dispatcher，不再依赖 View 手动转发
+        token = ModuleDispatcher.userDispatcher.register { [weak self] action in
+            self?.onAction(action)
+        }
+    }
+
     func onAction(_ action: Action) {
-        guard action.namespace == UserNamespace.name else { return }
-        switch action.type {
-        case "login_success":
-            isLogin = true
-            userName = action.payload?["name"] as? String
-            stateDidChange?(action)
-        case "logout":
-            isLogin = false
-            userName = nil
-            stateDidChange?(action)
-        default:
-            break
+        // 状态统一收敛到主线程，避免与 UI 读状态产生数据竞争
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard let userAction = action as? UserAction else { return }
+            switch userAction {
+            case .loginSuccess(let account):
+                self.update(UserState(isLogin: true, userName: account))
+            case .logout:
+                self.update(UserState(isLogin: false, userName: nil))
+            }
         }
     }
 }

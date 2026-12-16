@@ -6,9 +6,12 @@
 //
 
 import Foundation
+
 extension ModuleDispatcher {
     static let userDispatcher = ModuleDispatcher { action in
-        // 只有登出事件，才转发到全局Root
-        return action.type == "logout" && action.namespace == UserNamespace.name
+        // 用类型安全的方式判断：只有登出事件才转发到全局 Root
+        guard let userAction = action as? UserAction else { return false }
+        if case .logout = userAction { return true }
+        return false
     }
 }

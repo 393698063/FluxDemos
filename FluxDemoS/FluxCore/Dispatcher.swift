@@ -9,8 +9,7 @@ import Foundation
 
 protocol Dispatcher {
     typealias Callback = (Action) -> Void
-    /// 注册回调，返回注册ID，用于取消订阅
-    func register(_ callback: @escaping Callback) -> Int
-    func unregister(_ id: Int)
+    /// 注册回调，返回订阅凭证；持有即订阅，释放即取消订阅
+    func register(_ callback: @escaping Callback) -> Subscription
     func dispatch(_ action: Action)
 }

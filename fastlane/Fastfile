@@ -1,0 +1,60 @@
+default_platform(:ios)
+
+PROJECT = "FluxDemoS.xcodeproj"
+SCHEME = "FluxDemoS"
+
+platform :ios do
+
+    # 1. 执行单元测试
+    lane :test do
+        scan(
+            project: PROJECT,
+            scheme: FluxDemoS,
+            devices: ["iPhone 17 Pro"],
+            clean: true
+        )
+    end
+
+# 2. 自动打包
+  lane :build do
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+
+      clean: true,
+
+      export_method: "development",
+
+      output_directory: "./build",
+      output_name: "FluxDemoS.ipa",
+
+      # 使用 Xcode 自动签名时允许更新配置
+      xcargs: "-allowProvisioningUpdates"
+    )
+  end
+  # 3. 完整流水线
+  lane :beta do
+
+    # 执行测试
+    scan(
+      project: PROJECT,
+      scheme: SCHEME,
+      clean: true
+    )
+
+    # 打包
+    build_app(
+      project: PROJECT,
+      scheme: "FluxDemoS",
+      configuration: "Release",
+      clean: true,
+      export_method: "development",
+      output_directory: "./build",
+      output_name: "FluxDemoS.ipa",
+      xcargs: "-allowProvisioningUpdates"
+    )
+
+    puts "IPA build success!"
+  end
+end
