@@ -5,7 +5,7 @@ pipeline {
     options {
         timestamps()
         timeout(time: 30, unit: 'MINUTES')
-        skipDefaultCheckout(true).  // 避免 Declarative Pipeline 自动 Checkout 一次后，又在 Stage 中重复 Checkout。
+        skipDefaultCheckout(true)  // 避免 Declarative Pipeline 自动 Checkout 一次后，又在 Stage 中重复 Checkout。
     }
 
     environment {
@@ -26,6 +26,7 @@ pipeline {
                     echo "===== Git Info ====="
                     git log -1 --oneline
                     git branch --show-current
+
 
                     echo "===== Project Files ====="
                     ls -lah
