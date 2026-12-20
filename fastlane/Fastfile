@@ -33,7 +33,7 @@ platform :ios do
 
       clean: true,
 
-      export_method: "development",
+      export_method: "debugging",
 
       output_directory: "./build",
       output_name: "FluxDemoS.ipa",

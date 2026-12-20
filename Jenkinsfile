@@ -5,7 +5,7 @@ pipeline {
     options {
         timestamps()
         timeout(time: 30, unit: 'MINUTES')
-        skipDefaultCheckout(true)
+        skipDefaultCheckout(true).  // 避免 Declarative Pipeline 自动 Checkout 一次后，又在 Stage 中重复 Checkout。
     }
 
     environment {
@@ -19,7 +19,7 @@ pipeline {
         // 1. 从 Git 仓库拉取代码
         stage('Git Checkout') {
             steps {
-                deleteDir()
+                deleteDir()   // 清理 Workspace，避免上一次构建的残留文件影响本次构建。
                 checkout scm // checkout scm：从当前 Jenkins Job 配置的 Git 仓库拉取代码
 
                 sh '''
@@ -92,7 +92,7 @@ pipeline {
             }
         }
 
-        // 6. 检查和归档产物
+        // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
         stage('Archive IPA') {
             steps {
                 sh '''
