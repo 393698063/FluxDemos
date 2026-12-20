@@ -17,14 +17,15 @@ platform :ios do
 
 # 2. 自动打包
   lane :build do
-    match(
-    type: "development",
-    #readonly: is_ci
-    # - 本地开发：允许 Match 根据需要创建、更新证书。
-    # - CI 环境：只读取已有证书，不允许修改共#享签名资源
-    readonly: true,
-    app_identifier: "com.jorgon.com.demo"
-  )
+  #   match(
+  #   type: "development",
+  #   #readonly: is_ci
+  #   # - 本地开发：允许 Match 根据需要创建、更新证书。
+  #   # - CI 环境：只读取已有证书，不允许修改共#享签名资源
+  #   readonly: true,
+  #   app_identifier: "com.jorgon.com.demo"
+  # )
+
     build_app(
       project: PROJECT,
       scheme: SCHEME,
@@ -38,14 +39,16 @@ platform :ios do
       output_name: "FluxDemoS.ipa",
 
       # 使用 Xcode 自动签名时允许更新配置
-      # xcargs: "-allowProvisioningUpdates",
+      xcargs: "-allowProvisioningUpdates",
 
-      export_options: {
-        signingStyle: "manual",
-        provisioningProfiles: {
-          "com.jorgon.com.demo" => "iOS Team Provisioning Profile: com.jorgon.com.demo"
-        }
-      }
+      # export_options: {
+      #    signingStyle: "automatic",
+      # teamID: "VJ3XMKZDV4"
+      # #   signingStyle: "manual",
+      # #   provisioningProfiles: {
+      # #     "com.jorgon.com.demo" => "iOS Team Provisioning Profile: com.jorgon.com.demo"
+      # #   }
+      # }
     )
   end
   # 3. 完整流水线
