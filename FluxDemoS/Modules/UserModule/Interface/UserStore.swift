@@ -33,8 +33,11 @@ final class UserStore: BaseStore<UserState>, Store {
             switch userAction {
             case .loginSuccess(let account):
                 self.update(UserState(isLogin: true, userName: account))
+                self.eventBus.dispatch(LoginFlowEvent.self, payload: .loggedIn)
             case .logout:
                 self.update(UserState(isLogin: false, userName: nil))
+                self.eventBus.dispatch(LoginFlowEvent.self, payload: .loggedOut)
+                GlobalEventBus.shared.dispatch(UserDidLogoutEvent.self, payload: UserDidLogoutEvent.Payload())
             }
         }
     }

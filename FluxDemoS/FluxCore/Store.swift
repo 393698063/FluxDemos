@@ -17,6 +17,8 @@ protocol Store: AnyObject {
 class BaseStore<State> {
     private(set) var state: State
     private var observers: [UUID: (State) -> Void] = [:]
+    /// 模块级事件分发器：每个 Store 一份，用于本模块内部事件通知
+    let eventBus = EventDispatcher()
 
     init(initialState: State) {
         self.state = initialState
