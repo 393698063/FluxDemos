@@ -119,22 +119,22 @@ pipeline {
 
         // // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
         // stage('Archive IPA') {
-            steps {
-                sh '''
-                    set -e
+            // steps {
+            //     sh '''
+            //         set -e
 
-                    echo "===== Build Artifacts ====="
+            //         echo "===== Build Artifacts ====="
 
-                    test -f "$IPA_PATH"
+            //         test -f "$IPA_PATH"
 
-                    ls -lah build/
-                '''
+            //         ls -lah build/
+            //     '''
 
-                archiveArtifacts(
-                    artifacts: 'build/FluxDemoS.ipa,build/FluxDemoS.app.dSYM.zip',
-                    fingerprint: true
-                )
-            }
+            //     archiveArtifacts(
+            //         artifacts: 'build/FluxDemoS.ipa,build/FluxDemoS.app.dSYM.zip',
+            //         fingerprint: true
+            //     )
+            // }
         // }
     }
 
