@@ -40,22 +40,22 @@ pipeline {
             }
         }
 
-        // // 1. 从 Git 仓库拉取代码
-        // stage('Git Checkout') {
-        //     steps {
-        //         deleteDir()   // 清理 Workspace，避免上一次构建的残留文件影响本次构建。
-        //         checkout scm // checkout scm：从当前 Jenkins Job 配置的 Git 仓库拉取代码
+        // 1. 从 Git 仓库拉取代码
+        stage('Git Checkout') {
+            steps {
+                deleteDir()   // 清理 Workspace，避免上一次构建的残留文件影响本次构建。
+                checkout scm // checkout scm：从当前 Jenkins Job 配置的 Git 仓库拉取代码
 
-        //         sh '''
-        //             echo "===== Git Info ====="
-        //             git log -1 --oneline
-        //             git branch --show-current
+                sh '''
+                    echo "===== Git Info ====="
+                    git log -1 --oneline
+                    git branch --show-current
 
 
-        //             echo "===== Project Files ====="
-        //             ls -lah
-        //         '''
-        //     }
+                    echo "===== Project Files ====="
+                    ls -lah
+                '''
+            }
         // }
 
         // // 2. 检查构建环境
