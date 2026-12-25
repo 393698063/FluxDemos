@@ -18,28 +18,6 @@ pipeline {
 
     stages {
 
-
-        stage('Mac Environment Check') {
-            steps {
-                sh '''
-                    echo "===== System ====="
-                    uname -a
-
-                    echo "===== Xcode ====="
-                    xcodebuild -version
-
-                    echo "===== Ruby ====="
-                    ruby -v
-
-                    echo "===== Bundler ====="
-                    bundle -v
-
-                    echo "===== Fastlane ====="
-                    bundle exec fastlane --version
-                '''
-            }
-        }
-
         // 1. 从 Git 仓库拉取代码
         stage('Git Checkout') {
             steps {
@@ -56,86 +34,86 @@ pipeline {
                     ls -lah
                 '''
             }
-        // }
+        }
 
-        // // 2. 检查构建环境
-        // stage('Environment Check') {
-        //     steps {
-        //         sh '''
-        //             set -e
+        // 2. 检查构建环境
+        stage('Environment Check') {
+            steps {
+                sh '''
+                    set -e
 
-        //             echo "===== Xcode ====="
-        //             xcodebuild -version
+                    echo "===== Xcode ====="
+                    xcodebuild -version
 
-        //             echo "===== Ruby ====="
-        //             which ruby
-        //             ruby -v
+                    echo "===== Ruby ====="
+                    which ruby
+                    ruby -v
 
-        //             echo "===== Bundler ====="
-        //             which bundle
-        //             bundle -v
+                    echo "===== Bundler ====="
+                    which bundle
+                    bundle -v
 
-        //             echo "===== Fastlane ====="
-        //             bundle exec fastlane --version
-        //         '''
-        //     }
-        // }
+                    echo "===== Fastlane ====="
+                    bundle exec fastlane --version
+                '''
+            }
+        }
 
-        // // 3. 检查依赖
-        // stage('Dependencies') {
-        //     steps {
-        //         sh '''
-        //             set -e
+        // 3. 检查依赖
+        stage('Dependencies') {
+            steps {
+                sh '''
+                    set -e
 
-        //             if ! bundle check; then
-        //                 bundle install
-        //             fi
-        //         '''
-        //     }
-        // }
+                    if ! bundle check; then
+                        bundle install
+                    fi
+                '''
+            }
+        }
 
-        // // 4. 检查 Xcode 工程
-        // stage('Project Check') {
-        //     steps {
-        //         sh '''
-        //             set -e
+        // 4. 检查 Xcode 工程
+        stage('Project Check') {
+            steps {
+                sh '''
+                    set -e
 
-        //             xcodebuild -list \
-        //                 -project FluxDemoS.xcodeproj
-        //         '''
-        //     }
-        // }
+                    xcodebuild -list \
+                        -project FluxDemoS.xcodeproj
+                '''
+            }
+        }
 
-        // // 5. Fastlane 打包
-        // stage('Build IPA') {
-        //     steps {
-        //         sh '''
-        //             set -e
+        // 5. Fastlane 打包
+        stage('Build IPA') {
+            steps {
+                sh '''
+                    set -e
 
-        //             bundle exec fastlane ios build
-        //         '''
-        //     }
-        // }
+                    bundle exec fastlane ios build
+                '''
+            }
+        }
 
-        // // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
-        // stage('Archive IPA') {
-            // steps {
-            //     sh '''
-            //         set -e
+        // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
+        stage('Archive IPA') {
+            steps {
+                sh '''
+                    set -e
 
-            //         echo "===== Build Artifacts ====="
+                    echo "===== Build Artifacts ====="
 
-            //         test -f "$IPA_PATH"
+                    test -f "$IPA_PATH"
 
-            //         ls -lah build/
-            //     '''
+                    ls -lah build/
+                '''
 
-            //     archiveArtifacts(
-            //         artifacts: 'build/FluxDemoS.ipa,build/FluxDemoS.app.dSYM.zip',
-            //         fingerprint: true
-            //     )
-            // }
-        // }
+                archiveArtifacts(
+                    artifacts: 'build/FluxDemoS.ipa,build/FluxDemoS.app.dSYM.zip',
+                    fingerprint: true
+                )
+            }
+        }
     }
 
     post {
