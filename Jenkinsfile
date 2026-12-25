@@ -1,6 +1,8 @@
 
 pipeline {
-    agent any
+    agent {
+        label 'mac-ios'
+    }
 
     options {
         timestamps()
@@ -16,39 +18,20 @@ pipeline {
 
     stages {
 
-        // 1. 从 Git 仓库拉取代码
-        stage('Git Checkout') {
-            steps {
-                deleteDir()   // 清理 Workspace，避免上一次构建的残留文件影响本次构建。
-                checkout scm // checkout scm：从当前 Jenkins Job 配置的 Git 仓库拉取代码
 
-                sh '''
-                    echo "===== Git Info ====="
-                    git log -1 --oneline
-                    git branch --show-current
-
-
-                    echo "===== Project Files ====="
-                    ls -lah
-                '''
-            }
-        }
-
-        // 2. 检查构建环境
-        stage('Environment Check') {
+        stage('Mac Environment Check') {
             steps {
                 sh '''
-                    set -e
+                    echo "===== System ====="
+                    uname -a
 
                     echo "===== Xcode ====="
                     xcodebuild -version
 
                     echo "===== Ruby ====="
-                    which ruby
                     ruby -v
 
                     echo "===== Bundler ====="
-                    which bundle
                     bundle -v
 
                     echo "===== Fastlane ====="
@@ -57,44 +40,85 @@ pipeline {
             }
         }
 
-        // 3. 检查依赖
-        stage('Dependencies') {
-            steps {
-                sh '''
-                    set -e
+        // // 1. 从 Git 仓库拉取代码
+        // stage('Git Checkout') {
+        //     steps {
+        //         deleteDir()   // 清理 Workspace，避免上一次构建的残留文件影响本次构建。
+        //         checkout scm // checkout scm：从当前 Jenkins Job 配置的 Git 仓库拉取代码
 
-                    if ! bundle check; then
-                        bundle install
-                    fi
-                '''
-            }
-        }
+        //         sh '''
+        //             echo "===== Git Info ====="
+        //             git log -1 --oneline
+        //             git branch --show-current
 
-        // 4. 检查 Xcode 工程
-        stage('Project Check') {
-            steps {
-                sh '''
-                    set -e
 
-                    xcodebuild -list \
-                        -project FluxDemoS.xcodeproj
-                '''
-            }
-        }
+        //             echo "===== Project Files ====="
+        //             ls -lah
+        //         '''
+        //     }
+        // }
 
-        // 5. Fastlane 打包
-        stage('Build IPA') {
-            steps {
-                sh '''
-                    set -e
+        // // 2. 检查构建环境
+        // stage('Environment Check') {
+        //     steps {
+        //         sh '''
+        //             set -e
 
-                    bundle exec fastlane ios build
-                '''
-            }
-        }
+        //             echo "===== Xcode ====="
+        //             xcodebuild -version
 
-        // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
-        stage('Archive IPA') {
+        //             echo "===== Ruby ====="
+        //             which ruby
+        //             ruby -v
+
+        //             echo "===== Bundler ====="
+        //             which bundle
+        //             bundle -v
+
+        //             echo "===== Fastlane ====="
+        //             bundle exec fastlane --version
+        //         '''
+        //     }
+        // }
+
+        // // 3. 检查依赖
+        // stage('Dependencies') {
+        //     steps {
+        //         sh '''
+        //             set -e
+
+        //             if ! bundle check; then
+        //                 bundle install
+        //             fi
+        //         '''
+        //     }
+        // }
+
+        // // 4. 检查 Xcode 工程
+        // stage('Project Check') {
+        //     steps {
+        //         sh '''
+        //             set -e
+
+        //             xcodebuild -list \
+        //                 -project FluxDemoS.xcodeproj
+        //         '''
+        //     }
+        // }
+
+        // // 5. Fastlane 打包
+        // stage('Build IPA') {
+        //     steps {
+        //         sh '''
+        //             set -e
+
+        //             bundle exec fastlane ios build
+        //         '''
+        //     }
+        // }
+
+        // // 6. 检查和归档产物 归档 Workspace 中的 IPA 和 dSYM。
+        // stage('Archive IPA') {
             steps {
                 sh '''
                     set -e
@@ -111,7 +135,7 @@ pipeline {
                     fingerprint: true
                 )
             }
-        }
+        // }
     }
 
     post {
